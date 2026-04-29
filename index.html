@@ -1,0 +1,954 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Amazon Profit Doubt Checker</title>
+  <style>
+    :root {
+      --teal-900: #063b3b;
+      --teal-800: #075252;
+      --teal-700: #08746f;
+      --teal-600: #0e9389;
+      --teal-500: #14b8a6;
+      --green-500: #22c55e;
+      --green-100: #dcfce7;
+      --amber-100: #fef3c7;
+      --amber-700: #b45309;
+      --red-100: #fee2e2;
+      --red-600: #dc2626;
+      --slate-950: #020617;
+      --slate-800: #1e293b;
+      --slate-600: #475569;
+      --slate-500: #64748b;
+      --slate-200: #e2e8f0;
+      --slate-100: #f1f5f9;
+      --white: #ffffff;
+      --shadow: 0 24px 70px rgba(15, 23, 42, 0.14);
+      --soft-shadow: 0 14px 40px rgba(15, 23, 42, 0.08);
+      --radius-xl: 28px;
+      --radius-lg: 20px;
+      --radius-md: 14px;
+    }
+
+    * {
+      box-sizing: border-box;
+    }
+
+    body {
+      margin: 0;
+      font-family: Inter, ui-sans-serif, system-ui, -apple-system, BlinkMacSystemFont, "Segoe UI", sans-serif;
+      color: var(--slate-800);
+      background:
+        radial-gradient(circle at top left, rgba(20, 184, 166, 0.22), transparent 34rem),
+        linear-gradient(135deg, #ecfdf5 0%, #f8fafc 45%, #ffffff 100%);
+      min-height: 100vh;
+    }
+
+    a {
+      color: inherit;
+      text-decoration: none;
+    }
+
+    .page {
+      width: min(1180px, calc(100% - 32px));
+      margin: 0 auto;
+      padding: 32px 0 56px;
+    }
+
+    .hero {
+      display: grid;
+      grid-template-columns: 1.05fr 0.95fr;
+      gap: 28px;
+      align-items: stretch;
+      margin-top: 18px;
+    }
+
+    .hero-card,
+    .calculator-card,
+    .results-shell,
+    .trust-card {
+      background: rgba(255, 255, 255, 0.88);
+      border: 1px solid rgba(226, 232, 240, 0.9);
+      border-radius: var(--radius-xl);
+      box-shadow: var(--shadow);
+      backdrop-filter: blur(18px);
+    }
+
+    .hero-card {
+      padding: clamp(28px, 5vw, 56px);
+      position: relative;
+      overflow: hidden;
+    }
+
+    .hero-card::after {
+      content: "";
+      position: absolute;
+      right: -90px;
+      top: -90px;
+      width: 260px;
+      height: 260px;
+      border-radius: 50%;
+      background: rgba(20, 184, 166, 0.16);
+    }
+
+    .badge {
+      display: inline-flex;
+      align-items: center;
+      gap: 8px;
+      padding: 8px 12px;
+      border-radius: 999px;
+      background: #ccfbf1;
+      color: var(--teal-800);
+      font-weight: 800;
+      font-size: 13px;
+      letter-spacing: 0.01em;
+    }
+
+    .badge-dot {
+      width: 8px;
+      height: 8px;
+      border-radius: 999px;
+      background: var(--green-500);
+      box-shadow: 0 0 0 5px rgba(34, 197, 94, 0.14);
+    }
+
+    h1 {
+      margin: 24px 0 14px;
+      color: var(--slate-950);
+      font-size: clamp(34px, 6vw, 68px);
+      line-height: 0.98;
+      letter-spacing: -0.055em;
+    }
+
+    .headline-highlight {
+      color: var(--teal-700);
+    }
+
+    .subhead {
+      color: var(--slate-600);
+      font-size: clamp(16px, 2vw, 20px);
+      line-height: 1.65;
+      max-width: 650px;
+      margin: 0;
+    }
+
+    .hero-stats {
+      display: grid;
+      grid-template-columns: repeat(3, 1fr);
+      gap: 12px;
+      margin-top: 30px;
+    }
+
+    .stat-pill {
+      padding: 15px;
+      border-radius: var(--radius-md);
+      background: #f8fafc;
+      border: 1px solid var(--slate-200);
+    }
+
+    .stat-pill strong {
+      display: block;
+      color: var(--teal-800);
+      font-size: 22px;
+      letter-spacing: -0.03em;
+    }
+
+    .stat-pill span {
+      display: block;
+      margin-top: 4px;
+      color: var(--slate-500);
+      font-size: 12px;
+      font-weight: 700;
+      text-transform: uppercase;
+      letter-spacing: 0.06em;
+    }
+
+    .calculator-card {
+      padding: 26px;
+    }
+
+    .section-title {
+      display: flex;
+      justify-content: space-between;
+      align-items: flex-start;
+      gap: 16px;
+      margin-bottom: 18px;
+    }
+
+    .section-title h2 {
+      margin: 0;
+      color: var(--slate-950);
+      font-size: 24px;
+      letter-spacing: -0.03em;
+    }
+
+    .section-title p {
+      margin: 6px 0 0;
+      color: var(--slate-500);
+      font-size: 14px;
+      line-height: 1.5;
+    }
+
+    .form-grid {
+      display: grid;
+      gap: 14px;
+    }
+
+    .field label {
+      display: flex;
+      justify-content: space-between;
+      gap: 10px;
+      margin-bottom: 8px;
+      color: var(--slate-800);
+      font-size: 14px;
+      font-weight: 800;
+    }
+
+    .field small {
+      color: var(--teal-700);
+      font-weight: 800;
+    }
+
+    .input-wrap {
+      position: relative;
+    }
+
+    .input-wrap span {
+      position: absolute;
+      left: 15px;
+      top: 50%;
+      transform: translateY(-50%);
+      color: var(--slate-500);
+      font-weight: 900;
+      pointer-events: none;
+    }
+
+    input {
+      width: 100%;
+      border: 1px solid var(--slate-200);
+      background: #ffffff;
+      color: var(--slate-950);
+      border-radius: 16px;
+      min-height: 52px;
+      padding: 14px 15px 14px 36px;
+      font-size: 16px;
+      outline: none;
+      transition: border 0.18s ease, box-shadow 0.18s ease, transform 0.18s ease;
+    }
+
+    input[type="number"]::-webkit-outer-spin-button,
+    input[type="number"]::-webkit-inner-spin-button {
+      -webkit-appearance: none;
+      margin: 0;
+    }
+
+    input:focus {
+      border-color: var(--teal-500);
+      box-shadow: 0 0 0 5px rgba(20, 184, 166, 0.13);
+    }
+
+    .button-row {
+      display: grid;
+      grid-template-columns: 1fr auto;
+      gap: 12px;
+      align-items: center;
+      margin-top: 18px;
+    }
+
+    button,
+    .cta-button {
+      border: 0;
+      border-radius: 16px;
+      cursor: pointer;
+      font-weight: 900;
+      transition: transform 0.18s ease, box-shadow 0.18s ease, background 0.18s ease;
+    }
+
+    button:hover,
+    .cta-button:hover {
+      transform: translateY(-2px);
+    }
+
+    .primary-button {
+      min-height: 56px;
+      padding: 0 22px;
+      background: linear-gradient(135deg, var(--teal-700), var(--green-500));
+      color: var(--white);
+      box-shadow: 0 18px 35px rgba(20, 184, 166, 0.28);
+      font-size: 16px;
+    }
+
+    .ghost-button {
+      min-height: 56px;
+      padding: 0 18px;
+      background: var(--slate-100);
+      color: var(--slate-700);
+      border: 1px solid var(--slate-200);
+    }
+
+    .results-area {
+      margin-top: 28px;
+      display: grid;
+      grid-template-columns: 1fr 1fr;
+      gap: 22px;
+      align-items: start;
+    }
+
+    .results-shell {
+      padding: 26px;
+      position: relative;
+      overflow: hidden;
+    }
+
+    .locked .results-content {
+      filter: blur(8px);
+      user-select: none;
+      pointer-events: none;
+    }
+
+    .unlock-overlay {
+      display: none;
+      position: absolute;
+      inset: 0;
+      z-index: 4;
+      padding: 24px;
+      align-items: center;
+      justify-content: center;
+      background: rgba(248, 250, 252, 0.62);
+      backdrop-filter: blur(2px);
+    }
+
+    .locked .unlock-overlay {
+      display: flex;
+    }
+
+    .email-popup {
+      width: min(430px, 100%);
+      padding: 24px;
+      background: #ffffff;
+      border: 1px solid var(--slate-200);
+      border-radius: 22px;
+      box-shadow: var(--shadow);
+      text-align: center;
+    }
+
+    .email-popup h3 {
+      margin: 0;
+      color: var(--slate-950);
+      font-size: 23px;
+      letter-spacing: -0.03em;
+    }
+
+    .email-popup p {
+      margin: 10px 0 16px;
+      color: var(--slate-600);
+      line-height: 1.55;
+    }
+
+    .email-popup input {
+      padding-left: 16px;
+      margin-bottom: 10px;
+    }
+
+    .error-text {
+      min-height: 20px;
+      color: var(--red-600);
+      font-size: 13px;
+      font-weight: 800;
+      margin-bottom: 8px;
+    }
+
+    .result-grid {
+      display: grid;
+      grid-template-columns: repeat(2, 1fr);
+      gap: 12px;
+    }
+
+    .metric-card {
+      padding: 16px;
+      border-radius: 18px;
+      background: #f8fafc;
+      border: 1px solid var(--slate-200);
+      box-shadow: var(--soft-shadow);
+    }
+
+    .metric-card.wide {
+      grid-column: 1 / -1;
+      background: linear-gradient(135deg, #ecfdf5, #f8fafc);
+      border-color: rgba(20, 184, 166, 0.28);
+    }
+
+    .metric-label {
+      color: var(--slate-500);
+      font-size: 12px;
+      font-weight: 900;
+      letter-spacing: 0.07em;
+      text-transform: uppercase;
+    }
+
+    .metric-value {
+      margin-top: 7px;
+      color: var(--slate-950);
+      font-size: clamp(20px, 3vw, 30px);
+      font-weight: 950;
+      letter-spacing: -0.04em;
+    }
+
+    .metric-note {
+      margin-top: 5px;
+      color: var(--slate-500);
+      font-size: 13px;
+      line-height: 1.4;
+    }
+
+    .risk-panel,
+    .insight-panel,
+    .loss-alert,
+    .trust-card {
+      border-radius: var(--radius-lg);
+      padding: 20px;
+      border: 1px solid var(--slate-200);
+      background: #ffffff;
+      box-shadow: var(--soft-shadow);
+    }
+
+    .risk-panel {
+      margin-bottom: 14px;
+    }
+
+    .risk-badge {
+      display: inline-flex;
+      padding: 8px 12px;
+      border-radius: 999px;
+      font-size: 13px;
+      font-weight: 950;
+      margin-bottom: 12px;
+    }
+
+    .risk-high {
+      background: var(--red-100);
+      color: var(--red-600);
+    }
+
+    .risk-moderate {
+      background: var(--amber-100);
+      color: var(--amber-700);
+    }
+
+    .risk-minor {
+      background: var(--green-100);
+      color: #15803d;
+    }
+
+    .risk-panel h3,
+    .insight-panel h3,
+    .trust-card h3 {
+      margin: 0 0 8px;
+      color: var(--slate-950);
+      letter-spacing: -0.03em;
+    }
+
+    .risk-panel p,
+    .trust-card p {
+      margin: 0;
+      color: var(--slate-600);
+      line-height: 1.58;
+    }
+
+    .insights-list {
+      list-style: none;
+      padding: 0;
+      margin: 14px 0 0;
+      display: grid;
+      gap: 12px;
+    }
+
+    .insights-list li {
+      display: grid;
+      grid-template-columns: 34px 1fr;
+      gap: 10px;
+      align-items: start;
+      color: var(--slate-700);
+      line-height: 1.5;
+    }
+
+    .insight-number {
+      display: inline-grid;
+      place-items: center;
+      width: 34px;
+      height: 34px;
+      border-radius: 12px;
+      background: #ccfbf1;
+      color: var(--teal-800);
+      font-weight: 950;
+    }
+
+    .loss-alert {
+      display: none;
+      margin-bottom: 14px;
+      background: var(--red-100);
+      border-color: rgba(220, 38, 38, 0.22);
+      color: var(--red-600);
+      font-weight: 950;
+    }
+
+    .loss-alert.show {
+      display: block;
+    }
+
+    .cta-section {
+      margin-top: 24px;
+      display: grid;
+      gap: 12px;
+    }
+
+    .cta-button {
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      min-height: 60px;
+      padding: 0 22px;
+      color: #ffffff;
+      background: linear-gradient(135deg, var(--teal-800), var(--teal-500));
+      box-shadow: 0 18px 35px rgba(8, 116, 111, 0.25);
+      text-align: center;
+      font-size: 16px;
+    }
+
+    .trust-card {
+      padding: 16px 20px;
+      background: #f0fdfa;
+      border-color: rgba(20, 184, 166, 0.25);
+    }
+
+    .trust-card p {
+      font-weight: 850;
+      color: var(--teal-900);
+    }
+
+    .tiny-note {
+      color: var(--slate-500);
+      font-size: 12px;
+      line-height: 1.5;
+      margin-top: 12px;
+    }
+
+    @media (max-width: 920px) {
+      .hero,
+      .results-area {
+        grid-template-columns: 1fr;
+      }
+
+      .hero-stats {
+        grid-template-columns: 1fr;
+      }
+    }
+
+    @media (max-width: 560px) {
+      .page {
+        width: min(100% - 22px, 1180px);
+        padding-top: 18px;
+      }
+
+      .hero-card,
+      .calculator-card,
+      .results-shell {
+        border-radius: 22px;
+        padding: 20px;
+      }
+
+      .section-title {
+        display: block;
+      }
+
+      .button-row,
+      .result-grid {
+        grid-template-columns: 1fr;
+      }
+
+      .metric-card.wide {
+        grid-column: auto;
+      }
+
+      h1 {
+        font-size: 38px;
+      }
+    }
+  </style>
+</head>
+<body>
+  <main class="page">
+    <section class="hero" aria-label="Amazon Profit Doubt Checker introduction">
+      <div class="hero-card">
+        <div class="badge"><span class="badge-dot"></span> Amazon Profit Diagnostic</div>
+        <h1>Most Amazon sellers miscalculate profit by <span class="headline-highlight">£2k–£5k/month</span></h1>
+        <p class="subhead">Use the Amazon Profit Doubt Checker to compare expected profit against your actual Amazon payout, reveal settlement gaps, estimate per-unit economics, and spot hidden leaks before they compound.</p>
+        <div class="hero-stats" aria-label="Trust and value statements">
+          <div class="stat-pill"><strong>5 min</strong><span>Free check</span></div>
+          <div class="stat-pill"><strong>£10k+</strong><span>Seller revenue</span></div>
+          <div class="stat-pill"><strong>7 checks</strong><span>Profit signals</span></div>
+        </div>
+      </div>
+
+      <form class="calculator-card" id="profitForm">
+        <div class="section-title">
+          <div>
+            <h2>Enter Your Numbers</h2>
+            <p>Use your latest month or most recent 30-day period.</p>
+          </div>
+        </div>
+
+        <div class="form-grid">
+          <div class="field">
+            <label for="revenue">Monthly Amazon Revenue <small>£</small></label>
+            <div class="input-wrap"><span>£</span><input id="revenue" type="number" min="0" step="0.01" value="50000" required /></div>
+          </div>
+
+          <div class="field">
+            <label for="payout">Last Amazon Payout <small>£</small></label>
+            <div class="input-wrap"><span>£</span><input id="payout" type="number" min="0" step="0.01" value="8500" required /></div>
+          </div>
+
+          <div class="field">
+            <label for="productCost">Estimated Product Cost <small>%</small></label>
+            <div class="input-wrap"><span>%</span><input id="productCost" type="number" min="0" max="100" step="0.01" value="35" required /></div>
+          </div>
+
+          <div class="field">
+            <label for="amazonFees">Amazon Fees <small>%</small></label>
+            <div class="input-wrap"><span>%</span><input id="amazonFees" type="number" min="0" max="100" step="0.01" value="28" required /></div>
+          </div>
+
+          <div class="field">
+            <label for="adSpend">Monthly Ad Spend <small>£</small></label>
+            <div class="input-wrap"><span>£</span><input id="adSpend" type="number" min="0" step="0.01" value="7000" required /></div>
+          </div>
+
+          <div class="field">
+            <label for="sellingPrice">Average Selling Price <small>£</small></label>
+            <div class="input-wrap"><span>£</span><input id="sellingPrice" type="number" min="0.01" step="0.01" value="25" required /></div>
+          </div>
+        </div>
+
+        <div class="button-row">
+          <button type="submit" class="primary-button">Check my profit doubt</button>
+          <button type="button" class="ghost-button" id="resetButton">Reset</button>
+        </div>
+        <p class="tiny-note">This diagnostic is directional and designed to highlight mismatch risk. Review your Seller Central settlement, ad, refund, storage, and inventory reports for exact accounting.</p>
+      </form>
+    </section>
+
+    <section class="results-area" aria-label="Financial diagnostic results">
+      <div class="results-shell locked" id="resultsShell">
+        <div class="unlock-overlay" id="unlockOverlay">
+          <div class="email-popup" role="dialog" aria-modal="true" aria-labelledby="emailTitle">
+            <h3 id="emailTitle">Unlock your profit leak report</h3>
+            <p>Enter your email to reveal the full diagnostic and see where profit may be leaking.</p>
+            <input id="emailInput" type="email" placeholder="you@company.com" autocomplete="email" />
+            <div class="error-text" id="emailError"></div>
+            <button class="primary-button" id="unlockButton" type="button">Reveal my results</button>
+            <p class="tiny-note">Your email is submitted securely to the configured Formspree endpoint.</p>
+          </div>
+        </div>
+
+        <div class="results-content">
+          <div class="section-title">
+            <div>
+              <h2>Your profit diagnosis</h2>
+              <p>Results update instantly after you calculate.</p>
+            </div>
+          </div>
+
+          <div class="result-grid">
+            <div class="metric-card wide">
+              <div class="metric-label">Expected Profit</div>
+              <div class="metric-value" id="expectedProfit">£0</div>
+              <div class="metric-note">Revenue minus product cost, Amazon fees, and ad spend.</div>
+            </div>
+            <div class="metric-card">
+              <div class="metric-label">Real Profit</div>
+              <div class="metric-value" id="realProfit">£0</div>
+              <div class="metric-note">Expected profit after 5% reality adjustment.</div>
+            </div>
+            <div class="metric-card">
+              <div class="metric-label">Payout</div>
+              <div class="metric-value" id="payoutResult">£0</div>
+              <div class="metric-note">Your latest Amazon payout.</div>
+            </div>
+            <div class="metric-card">
+              <div class="metric-label">Gap</div>
+              <div class="metric-value" id="gapResult">£0</div>
+              <div class="metric-note" id="gapNote">Mismatch against expected profit.</div>
+            </div>
+            <div class="metric-card">
+              <div class="metric-label">Profit Per Unit</div>
+              <div class="metric-value" id="profitPerUnit">£0</div>
+              <div class="metric-note">Expected profit divided by estimated units sold.</div>
+            </div>
+            <div class="metric-card">
+              <div class="metric-label">Cost Per Unit</div>
+              <div class="metric-value" id="costPerUnit">£0</div>
+              <div class="metric-note">Selling price minus profit per unit.</div>
+            </div>
+            <div class="metric-card wide">
+              <div class="metric-label">Break-even Revenue</div>
+              <div class="metric-value" id="breakEvenRevenue">£0</div>
+              <div class="metric-note">Revenue required to cover ad spend at your current margin structure.</div>
+            </div>
+          </div>
+        </div>
+      </div>
+
+      <aside>
+        <div class="loss-alert" id="lossAlert">You may be operating at a loss</div>
+
+        <div class="risk-panel">
+          <span class="risk-badge risk-minor" id="riskBadge">Minor mismatch</span>
+          <h3 id="riskTitle">Profit mismatch risk</h3>
+          <p id="riskCopy">Enter your figures and run the checker to understand whether the payout gap appears minor, moderate, or high.</p>
+        </div>
+
+        <div class="insight-panel">
+          <h3>Three dynamic insights</h3>
+          <ul class="insights-list" id="insightsList">
+            <li><span class="insight-number">1</span><span>Your settlement gap explanation will appear here after calculation.</span></li>
+            <li><span class="insight-number">2</span><span>Hidden Amazon fee pressure will appear here after calculation.</span></li>
+            <li><span class="insight-number">3</span><span>Ad inefficiency insight will appear here after calculation.</span></li>
+          </ul>
+        </div>
+
+        <div class="cta-section">
+          <a class="cta-button" id="whatsappCta" href="https://wa.me/447404855258?text=Hi%2C%20I%20used%20your%20Amazon%20Profit%20Checker%20and%20I%20think%20my%20numbers%20are%20off.%20Can%20you%20review%3F">See Where Your Profit Is Leaking (Free 5-min Audit)</a>
+          <div class="trust-card">
+            <p>Used by Amazon sellers doing £10k–£100k/month</p>
+          </div>
+        </div>
+      </aside>
+    </section>
+  </main>
+
+  <script>
+    const form = document.getElementById('profitForm');
+    const resetButton = document.getElementById('resetButton');
+    const resultsShell = document.getElementById('resultsShell');
+    const unlockButton = document.getElementById('unlockButton');
+    const emailInput = document.getElementById('emailInput');
+    const emailError = document.getElementById('emailError');
+    const lossAlert = document.getElementById('lossAlert');
+    const riskBadge = document.getElementById('riskBadge');
+    const riskCopy = document.getElementById('riskCopy');
+    const insightsList = document.getElementById('insightsList');
+
+    const fields = {
+      revenue: document.getElementById('revenue'),
+      payout: document.getElementById('payout'),
+      productCost: document.getElementById('productCost'),
+      amazonFees: document.getElementById('amazonFees'),
+      adSpend: document.getElementById('adSpend'),
+      sellingPrice: document.getElementById('sellingPrice')
+    };
+
+    const output = {
+      expectedProfit: document.getElementById('expectedProfit'),
+      realProfit: document.getElementById('realProfit'),
+      payoutResult: document.getElementById('payoutResult'),
+      gapResult: document.getElementById('gapResult'),
+      gapNote: document.getElementById('gapNote'),
+      profitPerUnit: document.getElementById('profitPerUnit'),
+      costPerUnit: document.getElementById('costPerUnit'),
+      breakEvenRevenue: document.getElementById('breakEvenRevenue')
+    };
+
+    let latestDiagnostic = {};
+
+    function numberValue(input) {
+      return Number.parseFloat(input.value) || 0;
+    }
+
+    function money(value) {
+      const safeValue = Number.isFinite(value) ? value : 0;
+      return new Intl.NumberFormat('en-GB', {
+        style: 'currency',
+        currency: 'GBP',
+        maximumFractionDigits: 0
+      }).format(safeValue);
+    }
+
+    function moneyPrecise(value) {
+      const safeValue = Number.isFinite(value) ? value : 0;
+      return new Intl.NumberFormat('en-GB', {
+        style: 'currency',
+        currency: 'GBP',
+        minimumFractionDigits: 2,
+        maximumFractionDigits: 2
+      }).format(safeValue);
+    }
+
+    function percent(value) {
+      const safeValue = Number.isFinite(value) ? value : 0;
+      return `${(safeValue * 100).toFixed(1)}%`;
+    }
+
+    function calculate() {
+      const revenue = numberValue(fields.revenue);
+      const payout = numberValue(fields.payout);
+      const productCostRate = numberValue(fields.productCost) / 100;
+      const amazonFeesRate = numberValue(fields.amazonFees) / 100;
+      const adSpend = numberValue(fields.adSpend);
+      const sellingPrice = Math.max(numberValue(fields.sellingPrice), 0.01);
+
+      const expectedProfit = revenue - (revenue * productCostRate) - (revenue * amazonFeesRate) - adSpend;
+      const gap = expectedProfit - payout;
+      const gapPercent = revenue > 0 ? Math.abs(gap / revenue) : 0;
+      const units = revenue / sellingPrice;
+      const profitPerUnit = units > 0 ? expectedProfit / units : 0;
+      const costPerUnit = sellingPrice - profitPerUnit;
+      const realProfit = expectedProfit * 0.95;
+      const hiddenLoss = expectedProfit - realProfit;
+      const contributionMargin = 1 - productCostRate - amazonFeesRate;
+      const breakEvenRevenue = contributionMargin > 0 ? adSpend / contributionMargin : 0;
+
+      latestDiagnostic = {
+        revenue,
+        payout,
+        productCostRate,
+        amazonFeesRate,
+        adSpend,
+        sellingPrice,
+        expectedProfit,
+        gap,
+        gapPercent,
+        units,
+        profitPerUnit,
+        costPerUnit,
+        realProfit,
+        hiddenLoss,
+        breakEvenRevenue,
+        contributionMargin
+      };
+
+      output.expectedProfit.textContent = money(expectedProfit);
+      output.realProfit.textContent = money(realProfit);
+      output.payoutResult.textContent = money(payout);
+      output.gapResult.textContent = money(gap);
+      output.gapNote.textContent = `${percent(gapPercent)} of revenue is not matching your expected profit.`;
+      output.profitPerUnit.textContent = moneyPrecise(profitPerUnit);
+      output.costPerUnit.textContent = moneyPrecise(costPerUnit);
+      output.breakEvenRevenue.textContent = contributionMargin > 0 ? money(breakEvenRevenue) : 'Margin below zero';
+
+      updateRisk(gapPercent, gap, expectedProfit);
+      updateInsights(latestDiagnostic);
+      lossAlert.classList.toggle('show', expectedProfit < 0);
+    }
+
+    function updateRisk(gapPercent, gap, expectedProfit) {
+      riskBadge.classList.remove('risk-high', 'risk-moderate', 'risk-minor');
+
+      if (gapPercent > 0.20) {
+        riskBadge.textContent = 'High mismatch';
+        riskBadge.classList.add('risk-high');
+        riskCopy.textContent = `Your payout differs from expected profit by ${percent(gapPercent)}, which suggests a high settlement mismatch. This often points to fees, reimbursements, refunds, storage charges, ad timing, or inventory costs not being reconciled properly.`;
+      } else if (gapPercent >= 0.10) {
+        riskBadge.textContent = 'Moderate mismatch';
+        riskBadge.classList.add('risk-moderate');
+        riskCopy.textContent = `Your payout differs from expected profit by ${percent(gapPercent)}, creating a moderate mismatch. This is worth reviewing before ad spend or inventory purchases are increased.`;
+      } else {
+        riskBadge.textContent = 'Minor mismatch';
+        riskBadge.classList.add('risk-minor');
+        riskCopy.textContent = `Your payout differs from expected profit by ${percent(gapPercent)}, which appears minor. Even small recurring gaps can still reduce cash flow if they repeat every month.`;
+      }
+
+      if (expectedProfit < 0) {
+        riskCopy.textContent += ' Your expected profit is negative, so the business may be losing money before further adjustments.';
+      } else if (gap > 0) {
+        riskCopy.textContent += ' Expected profit is higher than payout, so money may be delayed, deducted, or hidden in settlement activity.';
+      } else if (gap < 0) {
+        riskCopy.textContent += ' Payout is higher than expected profit, so review whether cost assumptions are too conservative or timing has inflated the latest payout.';
+      }
+    }
+
+    function updateInsights(data) {
+      const feeLoad = (data.productCostRate + data.amazonFeesRate) * 100;
+      const adToRevenue = data.revenue > 0 ? data.adSpend / data.revenue : 0;
+      const gapDirection = data.gap >= 0 ? 'below' : 'above';
+      const breakEvenText = data.contributionMargin > 0 ? money(data.breakEvenRevenue) : 'not currently achievable because the fee and product cost rates exceed revenue margin';
+
+      const insights = [
+        `<strong>Settlement mismatch:</strong> Your payout is ${gapDirection} expected profit by ${money(Math.abs(data.gap))}. This gap can come from reserve timing, refunds, reimbursements, VAT, storage fees, or settlement periods not matching your sales month.`,
+        `<strong>Hidden Amazon fees:</strong> Product cost plus Amazon fees absorb ${feeLoad.toFixed(1)}% of revenue before ads. After the 5% reality adjustment, estimated hidden loss is ${money(data.hiddenLoss)}, so fee leakage should be checked line by line.`,
+        `<strong>Ad inefficiency:</strong> Ad spend is ${percent(adToRevenue)} of revenue. At your current margin structure, you need about ${breakEvenText} in revenue just to cover ads, before considering cash reserves and timing delays.`
+      ];
+
+      insightsList.innerHTML = insights.map((item, index) => `
+        <li><span class="insight-number">${index + 1}</span><span>${item}</span></li>
+      `).join('');
+    }
+
+    function validateEmail(email) {
+      return /^[^\s@]+@[^\s@]+\.[^\s@]{2,}$/.test(email.trim());
+    }
+
+    async function submitEmail() {
+      const email = emailInput.value.trim();
+      emailError.textContent = '';
+
+      if (!validateEmail(email)) {
+        emailError.textContent = 'Please enter a valid email address.';
+        emailInput.focus();
+        return;
+      }
+
+      unlockButton.disabled = true;
+      unlockButton.textContent = 'Unlocking...';
+
+      try {
+        await fetch('https://formspree.io/f/xdayqvwv', {
+          method: 'POST',
+          headers: { 'Content-Type': 'application/json' },
+          body: JSON.stringify({ email })
+        });
+      } catch (error) {
+        console.warn('Email submission failed or endpoint not configured yet:', error);
+      } finally {
+        resultsShell.classList.remove('locked');
+        unlockButton.disabled = false;
+        unlockButton.textContent = 'Reveal my results';
+      }
+    }
+
+    form.addEventListener('submit', function(event) {
+      event.preventDefault();
+      calculate();
+      resultsShell.scrollIntoView({ behavior: 'smooth', block: 'start' });
+      if (resultsShell.classList.contains('locked')) {
+        setTimeout(() => emailInput.focus(), 450);
+      }
+    });
+
+    Object.values(fields).forEach((field) => {
+      field.addEventListener('input', calculate);
+    });
+
+    resetButton.addEventListener('click', function() {
+      fields.revenue.value = '50000';
+      fields.payout.value = '8500';
+      fields.productCost.value = '35';
+      fields.amazonFees.value = '28';
+      fields.adSpend.value = '7000';
+      fields.sellingPrice.value = '25';
+      resultsShell.classList.add('locked');
+      emailInput.value = '';
+      emailError.textContent = '';
+      calculate();
+    });
+
+    unlockButton.addEventListener('click', submitEmail);
+    emailInput.addEventListener('keydown', function(event) {
+      if (event.key === 'Enter') submitEmail();
+    });
+
+    calculate();
+  </script>
+</body>
+</html>
